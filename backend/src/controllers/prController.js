@@ -1,4 +1,6 @@
+
 const parseGitHubPrUrl = require("../utils/parseGitHubPrUrl");
+const { generateAiReview } = require("../services/aiReviewService");
 const { getPullRequestData } = require("../services/githubService");
 
 function parsePullRequestUrl(req, res) {
@@ -41,6 +43,7 @@ async function reviewPullRequest(req, res) {
 
     const { owner, repo, pullNumber } = parsedUrl;
     const { pr, files } = await getPullRequestData(owner, repo, pullNumber);
+    const aiReview = await generateAiReview(pr, files);
 
     res.json({
       pr: {
@@ -59,6 +62,7 @@ async function reviewPullRequest(req, res) {
         changes: file.changes,
         patch: file.patch,
       })),
+      aiReview,
     });
   } catch (error) {
     res.status(error.response?.status || 500).json({
